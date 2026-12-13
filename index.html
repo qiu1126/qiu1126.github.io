@@ -1,168 +1,88 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="zh-CN" data-realm="celestial">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Focus</title>
-  <style>
-    :root {
-      --bg: #0f1115;
-      --surface: #171a21;
-      --ink: #f1efe9;
-      --muted: #8a909e;
-      --border: rgba(241, 239, 233, 0.12);
-      --accent: #e46c44;
-    }
-    [data-theme="light"] {
-      --bg: #f6f4ef;
-      --surface: #ffffff;
-      --ink: #16181d;
-      --muted: #6c727f;
-      --border: rgba(22, 24, 29, 0.12);
-      --accent: #b8421b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      transition: background 0.25s ease, color 0.25s ease;
-    }
-    .card {
-      width: min(460px, 100%);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 36px 32px;
-      text-align: center;
-    }
-    .eyebrow {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 16px;
-    }
-    .clock {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(46px, 10vw, 64px);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-      margin: 0 0 8px;
-    }
-    .date {
-      font-size: 14px;
-      color: var(--muted);
-      margin: 0 0 28px;
-    }
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 0 0 24px;
-    }
-    .timer {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 32px;
-      margin: 0 0 18px;
-    }
-    .controls {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    button {
-      height: 36px;
-      padding: 0 15px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--ink);
-      font-size: 13px;
-      cursor: pointer;
-    }
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    button:hover { opacity: 0.88; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>浑天卷 · 观象问道</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta name="description" content="古风互动视觉画卷：3D 浑天仪八卦星盘、青绿千里江山、水墨剑气与五声雅乐。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700&family=ZCOOL+XiaoWei&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <main class="card">
-    <div class="eyebrow">Quiet Focus</div>
-    <div class="clock" id="clock">00:00:00</div>
-    <div class="date" id="date"></div>
-    <div class="divider"></div>
-    <div class="timer" id="timer">25:00</div>
-    <div class="controls">
-      <button class="primary" id="toggle">Start</button>
-      <button id="reset">Reset</button>
-      <button id="theme">Light</button>
+  <canvas id="stage" aria-label="古风互动视觉画卷"></canvas>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="stage-vignette" aria-hidden="true"></div>
+  <div class="corner-frame" aria-hidden="true">
+    <svg class="corner tl" viewBox="0 0 64 64" fill="none"><path d="M2 62V8C2 4.686 4.686 2 8 2H62M12 52V14H52M12 28H24V14M28 12V24H40" stroke="currentColor" stroke-width="1.2" /></svg>
+    <svg class="corner tr" viewBox="0 0 64 64" fill="none"><path d="M2 62V8C2 4.686 4.686 2 8 2H62M12 52V14H52M12 28H24V14M28 12V24H40" stroke="currentColor" stroke-width="1.2" /></svg>
+    <svg class="corner bl" viewBox="0 0 64 64" fill="none"><path d="M2 62V8C2 4.686 4.686 2 8 2H62M12 52V14H52M12 28H24V14M28 12V24H40" stroke="currentColor" stroke-width="1.2" /></svg>
+    <svg class="corner br" viewBox="0 0 64 64" fill="none"><path d="M2 62V8C2 4.686 4.686 2 8 2H62M12 52V14H52M12 28H24V14M28 12V24H40" stroke="currentColor" stroke-width="1.2" /></svg>
+  </div>
+  <div class="hud" id="hud">
+    <header class="inscription-left">
+      <div class="title-stack">
+        <div class="seal-badge" id="seal-stamp" title="点击落印激荡墨浪">
+          <svg viewBox="0 0 56 56" aria-hidden="true">
+            <rect x="3" y="3" width="50" height="50" rx="5" fill="currentColor" />
+            <rect x="7" y="7" width="42" height="42" rx="2.5" fill="none" stroke="rgba(255,244,230,0.85)" stroke-width="1.4" />
+            <text x="37" y="24" text-anchor="middle" fill="#fff6ea" font-size="15" font-family="'Ma Shan Zheng', 'STKaiti', serif">观</text>
+            <text x="37" y="42" text-anchor="middle" fill="#fff6ea" font-size="15" font-family="'Ma Shan Zheng', 'STKaiti', serif">象</text>
+            <text x="19" y="24" text-anchor="middle" fill="#fff6ea" font-size="15" font-family="'Ma Shan Zheng', 'STKaiti', serif">天</text>
+            <text x="19" y="42" text-anchor="middle" fill="#fff6ea" font-size="15" font-family="'Ma Shan Zheng', 'STKaiti', serif">工</text>
+          </svg>
+        </div>
+        <h1 class="vertical-title" id="realm-title">浑天卷</h1>
+        <p class="vertical-subtitle" id="realm-subtitle">玄夜星宿 · 斗转参横</p>
+      </div>
+    </header>
+    <aside class="inscription-right">
+      <div class="shichen-plaque" id="shichen-plaque" title="古代十二时辰实时更漏">
+        <span class="shichen-era" id="shichen-era">岁次丙午</span>
+        <span class="shichen-divider"></span>
+        <span class="shichen-time" id="shichen-time">子时三刻</span>
+        <span class="shichen-alias" id="shichen-alias">夜半</span>
+      </div>
+      <button type="button" class="poem-scroll" id="poem-btn" title="点击切换题诗">
+        <span class="poem-line" id="poem-line-1">醉后不知天在水</span>
+        <span class="poem-line" id="poem-line-2">满船清梦压星河</span>
+      </button>
+    </aside>
+    <nav class="control-dock" aria-label="古风四境与雅乐控制">
+      <div class="realm-group" role="tablist" aria-label="切换视觉意境">
+        <button type="button" class="realm-btn is-active" data-realm="celestial" role="tab" aria-selected="true"><span class="realm-num">壹</span><span class="realm-name">玄夜浑天</span></button>
+        <button type="button" class="realm-btn" data-realm="verdant" role="tab" aria-selected="false"><span class="realm-num">贰</span><span class="realm-name">千里青绿</span></button>
+        <button type="button" class="realm-btn" data-realm="crimson" role="tab" aria-selected="false"><span class="realm-num">叁</span><span class="realm-name">长安灯火</span></button>
+        <button type="button" class="realm-btn" data-realm="swords" role="tab" aria-selected="false"><span class="realm-num">肆</span><span class="realm-name">太虚剑阵</span></button>
+      </div>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <div class="action-group">
+        <button type="button" class="tool-btn" id="burst-btn" title="一键催动星阵波纹 (Space)"><span class="tool-glyph">阵</span><span class="tool-label">破境</span></button>
+        <button type="button" class="tool-btn" id="audio-btn" aria-pressed="false" title="开启或静音五声音阶古琴编钟 (M)"><span class="tool-glyph">乐</span><span class="tool-label" id="audio-label">静音</span></button>
+        <button type="button" class="tool-btn" id="zen-btn" title="隐藏文字进入纯粹画卷 (H)"><span class="tool-glyph">净</span><span class="tool-label">隐栏</span></button>
+      </div>
+    </nav>
+    <div class="gesture-hint" id="gesture-hint">
+      <span>移动挥毫剑气</span><i>·</i><span>点击落印涟漪</span><i>·</i><span>长按聚灵破阵</span><i>·</i><span>拖拽拨转浑天仪</span>
     </div>
-  </main>
-  <script>
-    const clockEl = document.getElementById("clock");
-    const dateEl = document.getElementById("date");
-    const timerEl = document.getElementById("timer");
-    const toggleBtn = document.getElementById("toggle");
-    const resetBtn = document.getElementById("reset");
-    const themeBtn = document.getElementById("theme");
-
-    function tickClock() {
-      const now = new Date();
-      clockEl.textContent = now.toTimeString().slice(0, 8);
-      dateEl.textContent = now.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "short", day: "numeric" });
-    }
-    tickClock();
-    setInterval(tickClock, 1000);
-
-    let remaining = 25 * 60;
-    let running = null;
-    function renderTimer() {
-      const m = String(Math.floor(remaining / 60)).padStart(2, "0");
-      const s = String(remaining % 60).padStart(2, "0");
-      timerEl.textContent = m + ":" + s;
-    }
-    toggleBtn.addEventListener("click", () => {
-      if (running) {
-        clearInterval(running);
-        running = null;
-        toggleBtn.textContent = "Start";
-      } else {
-        toggleBtn.textContent = "Pause";
-        running = setInterval(() => {
-          if (remaining > 0) {
-            remaining--;
-            renderTimer();
-          } else {
-            clearInterval(running);
-            running = null;
-            toggleBtn.textContent = "Start";
-          }
-        }, 1000);
-      }
-    });
-    resetBtn.addEventListener("click", () => {
-      clearInterval(running);
-      running = null;
-      remaining = 25 * 60;
-      renderTimer();
-      toggleBtn.textContent = "Start";
-    });
-    themeBtn.addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      themeBtn.textContent = next === "dark" ? "Light" : "Dark";
-    });
-  </script>
+  </div>
+  <button type="button" class="zen-restore" id="zen-restore" title="恢复画卷题跋 (H)">显</button>
+  <div class="intro-curtain" id="intro-curtain" aria-hidden="true">
+    <div class="curtain-half curtain-left"><div class="scroll-roller"></div></div>
+    <div class="curtain-half curtain-right"><div class="scroll-roller"></div></div>
+    <div class="intro-seal">
+      <div class="intro-seal-box">启卷</div>
+      <div class="intro-seal-sub">观象察微 · 游心太玄</div>
+    </div>
+  </div>
+  <script src="./audio.js"></script>
+  <script src="./engine.js"></script>
 </body>
 </html>
